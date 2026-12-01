@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 58" width="260" height="58" role="img" aria-label="Globalpac Remote (Clientes e downloads)">
+<title>Globalpac Remote (Clientes e downloads)</title>
+<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f81f7"/><stop offset="1" stop-color="#1558d6"/></linearGradient></defs>
+<rect x="1" y="1" width="258" height="56" rx="12" fill="#1c2535" stroke="#3a4a68" stroke-width="2"/>
+<g transform="translate(18 16) scale(1.0833333333333333)"><path fill="#fff" d="M3 5.5 11 4.4v7H3zM12 4.3 21 3v8.4h-9zM3 12.6h8v7L3 18.5zM12 12.6h9V21l-9-1.3z"/></g>
+<text x="58" y="26" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">Globalpac Remote</text>
+<text x="58" y="43" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#9fb0cc">Clientes e downloads</text>
+</svg>

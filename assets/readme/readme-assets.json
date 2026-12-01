@@ -1,0 +1,29 @@
+{
+  "nome": "Globalpac Console",
+  "saida": ".",
+  "botoes": [
+    {
+      "id": "subir",
+      "rotulo": "Subir com Docker",
+      "detalhe": "docker compose up -d --build",
+      "icone": "download",
+      "alt": "Ir para as instruções de como subir com Docker",
+      "primario": true
+    },
+    {
+      "id": "remote",
+      "rotulo": "Globalpac Remote",
+      "detalhe": "Clientes e downloads",
+      "icone": "windows",
+      "alt": "Abrir o repositório Globalpac-Remote (clientes)"
+    },
+    {
+      "id": "issue",
+      "rotulo": "Relatar problema",
+      "detalhe": "Abrir uma issue",
+      "icone": "issue",
+      "alt": "Relatar um problema (abrir uma issue)"
+    }
+  ],
+  "logo": "../../web/public/logo.svg"
+}
