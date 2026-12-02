@@ -449,6 +449,7 @@ declare namespace API {
     id: string;
     hash?: string | null;
     password?: string | null;
+    hasPassword?: boolean;
     username?: string;
     hostname?: string;
     platform?: string;
