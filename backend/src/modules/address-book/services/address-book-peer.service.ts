@@ -60,6 +60,7 @@ export class AddressBookPeerService {
       userId: string,
       rule: ShareRule,
     ) => Promise<AddressBook>,
+    includeClientCredentials = false,
   ) {
     const {
       current = 1,
@@ -161,21 +162,39 @@ export class AddressBookPeerService {
         : [];
     const sysinfoMap = new Map(sysinfos.map((s) => [s.uuid, s]));
 
-    // Assemble the response data
+    // Assemble the response data. Listing responses omit the connection
+    // secret. The RustDesk 1.5.3 client pulls with POST and needs one
+    // field: hash on a personal book, password on every other book.
     const data = peers.map((p) => {
       const peerRecord = peerMap.get(p.deviceId);
       const sysinfo = sysinfoMap.get(p.deviceId);
-      return {
-        id: peerRecord?.id || '', // Return the RustDesk ID
-        hash: p.hash,
-        password: p.password,
+      const credential = clientCredential(p, addressBook.isPersonal);
+      const row: {
+        id: string;
+        username: string;
+        hostname: string;
+        platform: string;
+        alias: string;
+        tags: string[];
+        note: string;
+        hasPassword: boolean;
+        hash?: string;
+        password?: string;
+      } = {
+        id: peerRecord?.id || '',
         username: sysinfo?.username || '',
         hostname: sysinfo?.hostname || '',
         platform: mapOsToPlatform(sysinfo?.os),
         alias: p.alias,
         tags: p.tagLinks?.map((link) => link.tag.name) || [],
         note: p.note,
+        hasPassword: credential.length > 0,
       };
+      if (includeClientCredentials && credential) {
+        if (addressBook.isPersonal) row.hash = credential;
+        else row.password = credential;
+      }
+      return row;
     });
 
     return { total, data };
@@ -428,4 +447,14 @@ export class AddressBookPeerService {
 
     throw new NotFoundException('Device does not exist');
   }
+}
+
+/**
+ * Value the RustDesk 1.5.3 client actually connects with.
+ * Personal books read hash. Every other book reads password.
+ * Older rows may have the preset secret in the other column.
+ */
+function clientCredential(peer: AddressBookPeer, isPersonal: boolean): string {
+  if (isPersonal) return peer.hash || peer.password || '';
+  return peer.password || peer.hash || '';
 }

@@ -9,6 +9,8 @@ import {
   AddressBookTag,
 } from '../address-book/entities';
 import { DeviceGroup } from '../device-group/entities/device-group.entity';
+import { ConsoleAudit } from '../rbac/entities/console-audit.entity';
+import { RbacModule } from '../rbac/rbac.module';
 
 /**
  * System info module
@@ -32,7 +34,9 @@ import { DeviceGroup } from '../device-group/entities/device-group.entity';
       AddressBookTag,
       DeviceGroup,
       Peer,
+      ConsoleAudit,
     ]),
+    RbacModule,
   ],
   controllers: [SysinfoController],
   providers: [SysinfoService],

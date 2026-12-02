@@ -384,7 +384,12 @@ export class AddressBookController {
   @Post('peers')
   @HttpCode(HttpStatus.OK)
   getPeers(@Query() query: PeersQueryDto, @CurrentUser('id') userId: number) {
-    return this.addressBookService.getPeers(query, String(userId));
+    // RustDesk 1.5.3 pulls peers with POST and reads password (shared
+    // books) or hash (personal books) to connect. The console listing
+    // uses GET and must not receive either secret.
+    return this.addressBookService.getPeers(query, String(userId), {
+      includeClientCredentials: true,
+    });
   }
 
   /**

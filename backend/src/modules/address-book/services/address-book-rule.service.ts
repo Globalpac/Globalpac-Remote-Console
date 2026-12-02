@@ -20,6 +20,10 @@ import {
 import { AddressBookPermissionService } from './address-book-permission.service';
 import { UserGroupService } from '../../user-group/user-group.service';
 import { UserGroup } from '../../user-group/entities/user-group.entity';
+import {
+  findAddressBooksByName,
+  normalizeAddressBookName,
+} from '../address-book-name';
 
 interface SharedAddressBookRow {
   guid: string;
@@ -464,18 +468,11 @@ export class AddressBookRuleService {
     }
 
     if (name !== undefined) {
-      const trimmedName = name.trim();
+      const trimmedName = normalizeAddressBookName(name);
       if (!trimmedName) {
         throw new BadRequestException('Address book name cannot be empty');
       }
-      const existing = await this.addressBookRepository.findOne({
-        where: {
-          name: trimmedName,
-          owner: userId,
-          isPersonal: false,
-        },
-      });
-      if (existing && existing.guid !== guid) {
+      if (await this.addressBookNameTaken(trimmedName, userId, guid)) {
         throw new ConflictException('Address book name already exists');
       }
       addressBook.name = trimmedName;
@@ -756,18 +753,17 @@ export class AddressBookRuleService {
 
     // Check whether the name is already used by another address book
     if (name !== undefined) {
-      const trimmedName = name.trim();
+      const trimmedName = normalizeAddressBookName(name);
       if (!trimmedName) {
         throw new BadRequestException('Address book name cannot be empty');
       }
-      const existing = await this.addressBookRepository.findOne({
-        where: {
-          name: trimmedName,
-          owner: owner || addressBook.owner,
-          isPersonal: false,
-        },
-      });
-      if (existing && existing.guid !== guid) {
+      if (
+        await this.addressBookNameTaken(
+          trimmedName,
+          owner || addressBook.owner,
+          guid,
+        )
+      ) {
         throw new ConflictException('Address book name already exists');
       }
       addressBook.name = trimmedName;
@@ -925,19 +921,12 @@ export class AddressBookRuleService {
     note?: string,
     password?: string,
   ): Promise<string> {
-    const trimmedName = name.trim();
+    const trimmedName = normalizeAddressBookName(name);
     if (!trimmedName) {
       throw new BadRequestException('Address book name cannot be empty');
     }
 
-    const existing = await this.addressBookRepository.findOne({
-      where: {
-        name: trimmedName,
-        owner: ownerUserId,
-        isPersonal: false,
-      },
-    });
-    if (existing) {
+    if (await this.addressBookNameTaken(trimmedName, ownerUserId)) {
       throw new ConflictException('Address book name already exists');
     }
 
@@ -952,6 +941,19 @@ export class AddressBookRuleService {
     });
     await this.addressBookRepository.save(addressBook);
     return addressBook.guid;
+  }
+
+  private async addressBookNameTaken(
+    name: string,
+    owner: string,
+    excludeGuid?: string,
+  ): Promise<boolean> {
+    const matches = await findAddressBooksByName(
+      this.addressBookRepository,
+      name,
+      { owner, isPersonal: false },
+    );
+    return matches.some((book) => book.guid !== excludeGuid);
   }
 
   private findPrivateCustomAddressBook(guid: string, userId: string) {

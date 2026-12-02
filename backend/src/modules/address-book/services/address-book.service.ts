@@ -122,12 +122,17 @@ export class AddressBookService {
    * @param userId User ID (optional, used for permission verification)
    * @returns Device list and total count
    */
-  async getPeers(query: PeersQueryDto, userId?: string) {
+  async getPeers(
+    query: PeersQueryDto,
+    userId?: string,
+    options?: { includeClientCredentials?: boolean },
+  ) {
     return this.peerService.getPeers(
       query,
       userId,
       (abGuid: string, uId: string, rule: ShareRule) =>
         this.permissionService.checkAddressBookAccess(abGuid, uId, rule),
+      options?.includeClientCredentials === true,
     );
   }
 

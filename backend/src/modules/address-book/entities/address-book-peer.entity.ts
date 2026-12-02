@@ -42,9 +42,10 @@ export class AddressBookPeer {
   addressBook: AddressBook;
 
   /**
-   * Device ID
-   * Unique identifier of the RustDesk client, usually numeric
-   * Used to join the sysinfos table for device details
+   * Device identifier
+   * Stores peers.uuid, the primary key of the peers table.
+   * It is not the numeric RustDesk ID (peers.id).
+   * Used to join the peers and sysinfos tables for device details.
    */
   @Column()
   deviceId: string;

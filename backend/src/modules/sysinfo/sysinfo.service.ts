@@ -10,7 +10,10 @@ import {
   AddressBookTag,
   AddressBookPeerTag,
 } from '../address-book/entities';
+import { findAddressBooksByName } from '../address-book/address-book-name';
 import { DeviceGroup } from '../device-group/entities/device-group.entity';
+import { ConsoleAudit } from '../rbac/entities/console-audit.entity';
+import { RbacAuditService } from '../rbac/services/rbac-audit.service';
 
 /**
  * System info service
@@ -39,6 +42,9 @@ export class SysinfoService {
     private deviceGroupRepository: Repository<DeviceGroup>,
     @InjectRepository(Peer)
     private peerRepository: Repository<Peer>,
+    @InjectRepository(ConsoleAudit)
+    private consoleAuditRepository: Repository<ConsoleAudit>,
+    private readonly auditService: RbacAuditService,
   ) {}
 
   /**
@@ -192,80 +198,235 @@ export class SysinfoService {
     password?: string,
     note?: string,
   ): Promise<void> {
-    // Find or create the address book
-    const addressBook = await this.addressBookRepository.findOne({
-      where: { name: addressBookName },
-    });
+    const addressBook = await this.findPresetAddressBook(
+      deviceId,
+      addressBookName,
+    );
+    if (!addressBook) return;
 
-    if (!addressBook) {
-      // If the address book does not exist, skip the addition
-      this.logger.warn(
-        `Preset address book "${addressBookName}" does not exist, skipping device addition`,
-      );
-      return;
-    }
-
-    // Check whether the device already exists in the address book
+    const tags = await this.resolvePresetTags(deviceId, addressBook, tag);
     const existingPeer = await this.addressBookPeerRepository.findOne({
-      where: { deviceId: deviceId, addressBookGuid: addressBook.guid },
+      where: { deviceId, addressBookGuid: addressBook.guid },
     });
 
     if (existingPeer) {
-      this.logger.debug(
-        `Device ${deviceId} already exists in address book ${addressBook.name}`,
+      const changed = this.applyPresetFields(
+        existingPeer,
+        addressBook.isPersonal,
+        alias,
+        password,
+        note,
+      );
+      const linked = await this.savePeerTags(existingPeer, changed, tags);
+      if (!changed && linked === 0) {
+        this.logger.debug(
+          `Device ${deviceId} already up to date in address book ${addressBook.name}`,
+        );
+        return;
+      }
+      this.logger.log(
+        `Device ${deviceId} updated in address book ${addressBook.name}`,
       );
       return;
     }
 
-    // Handle preset tags (collect existing tags, do not create automatically)
-    const existingTags: AddressBookTag[] = [];
-    if (tag) {
-      const tagNames = tag
-        .split(',')
-        .map((t) => t.trim())
-        .filter((t) => t);
-
-      // Find existing tags
-      for (const tagName of tagNames) {
-        const existingTag = await this.addressBookTagRepository.findOne({
-          where: { name: tagName, addressBookGuid: addressBook.guid },
-        });
-
-        if (existingTag) {
-          existingTags.push(existingTag);
-        } else {
-          this.logger.warn(
-            `Tag "${tagName}" does not exist in address book ${addressBook.name}, skipping`,
-          );
-        }
-      }
-    }
-
-    // Create the device record and bind tags
     const peerGuid = uuidv4();
     const peer = this.addressBookPeerRepository.create({
       guid: peerGuid,
       addressBookGuid: addressBook.guid,
-      deviceId: deviceId,
+      deviceId,
       alias: alias || hostname,
-      password: password,
-      note: note,
+      note,
+      ...(password
+        ? addressBook.isPersonal
+          ? { hash: password }
+          : { password }
+        : {}),
     });
+    await this.savePeerTags(peer, true, tags);
+    this.logger.log(
+      `Device ${deviceId} added to address book ${addressBook.name}${tags.length > 0 ? `, bound tags: ${tags.map((item) => item.name).join(', ')}` : ''}`,
+    );
+  }
 
-    await this.addressBookPeerRepository.manager.transaction(
+  /**
+   * Look up the preset address book by trimmed, case-insensitive name.
+   * A missing book is recorded for the console audit page and does not
+   * change the sysinfo HTTP response.
+   */
+  private async findPresetAddressBook(
+    deviceId: string,
+    addressBookName: string,
+  ): Promise<AddressBook | undefined> {
+    const normalizedName = addressBookName.trim();
+    if (!normalizedName) {
+      await this.recordPresetFailure(
+        deviceId,
+        'preset_address_book_missing',
+        'Preset address book name is blank',
+      );
+      return undefined;
+    }
+
+    const [addressBook] = await findAddressBooksByName(
+      this.addressBookRepository,
+      normalizedName,
+    );
+    if (addressBook) return addressBook;
+
+    this.logger.warn(
+      `Preset address book "${normalizedName}" does not exist, skipping device addition`,
+    );
+    await this.recordPresetFailure(
+      deviceId,
+      'preset_address_book_missing',
+      `Preset address book "${normalizedName}" does not exist`,
+      { addressBookName: normalizedName },
+    );
+    return undefined;
+  }
+
+  /**
+   * Resolve preset tags that already exist. Missing tags are reported
+   * and skipped; tags are never created from the device report.
+   */
+  private async resolvePresetTags(
+    deviceId: string,
+    addressBook: AddressBook,
+    tag?: string,
+  ): Promise<AddressBookTag[]> {
+    if (!tag) return [];
+    const tagNames = [
+      ...new Set(
+        tag
+          .split(',')
+          .map((item) => item.trim())
+          .filter((item) => item),
+      ),
+    ];
+    const tags: AddressBookTag[] = [];
+    const missing: string[] = [];
+    for (const tagName of tagNames) {
+      const existingTag = await this.addressBookTagRepository.findOne({
+        where: { name: tagName, addressBookGuid: addressBook.guid },
+      });
+      if (existingTag) tags.push(existingTag);
+      else missing.push(tagName);
+    }
+    if (missing.length > 0) {
+      const listed = missing.join(', ');
+      this.logger.warn(
+        `Tag "${listed}" does not exist in address book ${addressBook.name}, skipping`,
+      );
+      await this.recordPresetFailure(
+        deviceId,
+        'preset_address_book_tag_missing',
+        `Preset tag does not exist in address book "${addressBook.name}": ${listed}`,
+        { addressBookName: addressBook.name, missingTags: missing },
+      );
+    }
+    return tags;
+  }
+
+  /**
+   * Write alias, note and the credential the RustDesk client reads.
+   * Shared and custom books use password. Personal books use hash.
+   * Omitted fields are left unchanged.
+   */
+  private applyPresetFields(
+    peer: AddressBookPeer,
+    isPersonal: boolean,
+    alias?: string,
+    password?: string,
+    note?: string,
+  ): boolean {
+    let changed = false;
+    if (alias && alias !== peer.alias) {
+      peer.alias = alias;
+      changed = true;
+    }
+    if (note && note !== peer.note) {
+      peer.note = note;
+      changed = true;
+    }
+    if (password) {
+      const current = isPersonal ? peer.hash : peer.password;
+      if (password !== current) {
+        if (isPersonal) peer.hash = password;
+        else peer.password = password;
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  /** Save field changes and link tags that are not already on the peer. */
+  private async savePeerTags(
+    peer: AddressBookPeer,
+    changed: boolean,
+    tags: AddressBookTag[],
+  ): Promise<number> {
+    return this.addressBookPeerRepository.manager.transaction(
       async (manager) => {
-        await manager.save(peer);
-        if (existingTags.length > 0) {
-          await manager.insert(
-            AddressBookPeerTag,
-            existingTags.map((tag) => ({ peerGuid, tagGuid: tag.guid })),
-          );
-        }
+        if (changed) await manager.save(peer);
+        if (tags.length === 0) return 0;
+        const existingLinks = await manager.find(AddressBookPeerTag, {
+          where: { peerGuid: peer.guid },
+        });
+        const linked = new Set(existingLinks.map((link) => link.tagGuid));
+        const missing = tags.filter((item) => !linked.has(item.guid));
+        if (missing.length === 0) return 0;
+        await manager.insert(
+          AddressBookPeerTag,
+          missing.map((item) => ({
+            peerGuid: peer.guid,
+            tagGuid: item.guid,
+          })),
+        );
+        return missing.length;
       },
     );
-    this.logger.log(
-      `Device ${deviceId} added to address book ${addressBook.name}${existingTags.length > 0 ? `, bound tags: ${existingTags.map((t) => t.name).join(', ')}` : ''}`,
-    );
+  }
+
+  /**
+   * Keep one console-audit row per device and failure so the admin UI
+   * shows the problem without a new row on every heartbeat.
+   */
+  private async recordPresetFailure(
+    deviceId: string,
+    action: string,
+    reason: string,
+    detail?: { addressBookName?: string; missingTags?: string[] },
+  ): Promise<void> {
+    try {
+      const existing = await this.consoleAuditRepository.findOne({
+        where: {
+          targetType: 'address_book',
+          targetGuid: deviceId,
+          action,
+          result: 'denied',
+          reason,
+        },
+      });
+      if (existing) return;
+      await this.auditService.record({
+        targetType: 'address_book',
+        targetGuid: deviceId,
+        action,
+        result: 'denied',
+        reason,
+        afterState: {
+          deviceId,
+          addressBookName: detail?.addressBookName,
+          missingTags: detail?.missingTags,
+        },
+      });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `Unable to record preset address book failure: ${message}`,
+      );
+    }
   }
 
   /**
