@@ -3,6 +3,11 @@ name: Imagens
 on:
   push:
     branches: [main]
+    # Só README, docs e os assets do README não geram build nem republicam.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "assets/readme/**"
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 58" width="260" height="58" role="img" aria-label="Relatar problema (Abrir uma issue)">
+<title>Relatar problema (Abrir uma issue)</title>
+<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f81f7"/><stop offset="1" stop-color="#1558d6"/></linearGradient></defs>
+<rect x="1" y="1" width="258" height="56" rx="12" fill="#1c2535" stroke="#3a4a68" stroke-width="2"/>
+<g transform="translate(18 16) scale(1.0833333333333333)"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="#fff"/></g>
+<text x="58" y="26" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">Relatar problema</text>
+<text x="58" y="43" font-family="-apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13" fill="#9fb0cc">Abrir uma issue</text>
+</svg>
