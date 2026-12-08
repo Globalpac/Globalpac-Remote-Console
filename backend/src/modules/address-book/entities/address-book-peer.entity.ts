@@ -59,7 +59,10 @@ export class AddressBookPeer {
 
   /**
    * Connection password
-   * Connection password of the device (stored encrypted)
+   * Connection password of the device, stored as received (plain text).
+   * The RustDesk client needs this exact value to connect from a shared
+   * address book, so protect the database and its backups. Console
+   * listings and the audit log never return it.
    */
   @Column({ type: 'text', nullable: true })
   password: string;

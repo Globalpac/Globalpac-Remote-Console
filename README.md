@@ -54,6 +54,8 @@ Num banco vazio é criada uma conta de administrador. Defina a senha em `ADMIN_P
 
 O idioma padrão é português (`pt-BR`). A marca d'água da tela é o nome do usuário logado.
 
+Agenda compartilhada da TI, 2FA obrigatório e desligamento de quem sai: [backend/docs/agenda-compartilhada-ti.md](backend/docs/agenda-compartilhada-ti.md).
+
 ## Como rodar
 
 ### Subir
