@@ -20,6 +20,7 @@ import { Sysinfo, Peer } from '../../common/entities';
 import { User } from '../user/entities/user.entity';
 import { UserGroupModule } from '../user-group/user-group.module';
 import { UserGroup } from '../user-group/entities/user-group.entity';
+import { PreviaAcessoModule } from '../previa/previa-acesso.module';
 
 /**
  * Address book module
@@ -53,6 +54,7 @@ import { UserGroup } from '../user-group/entities/user-group.entity';
       UserGroup,
     ]),
     UserGroupModule,
+    PreviaAcessoModule,
   ],
   controllers: [AddressBookController],
   providers: [

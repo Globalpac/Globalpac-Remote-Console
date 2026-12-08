@@ -16,12 +16,10 @@ import { PageContainer, ProTable } from '@ant-design/pro-components';
 import { FormattedMessage, useAccess, useIntl } from '@umijs/max';
 import { App, Button, Popconfirm, Space } from 'antd';
 import dayjs from 'dayjs';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { getDeviceColumns } from '@/components/DeviceSelectTable/columns';
 import { getActionColumn } from './columns';
 import EditDeviceModal from './components/EditDeviceModal';
-import PreviaModal from './components/PreviaModal';
-import { getPreviaPermissao } from '@/services/rustdesk-console/previa';
 import ImportDevicesModal from './components/ImportDevicesModal';
 import { buildCsv, downloadCsv } from '@/utils/csv';
 import { DEFAULT_PAGINATION, toTableResult } from '@/utils/pagination';
@@ -48,20 +46,6 @@ const DeviceList: React.FC<DeviceListProps> = ({
     null,
   );
   const [importModalVisible, setImportModalVisible] = useState(false);
-  // Prévia da tela (#20): o Console diz se esta conta é do grupo da TI.
-  const [canPreview, setCanPreview] = useState(false);
-  const [previewDevice, setPreviewDevice] = useState<API.DeviceItem | null>(
-    null,
-  );
-  useEffect(() => {
-    let ativo = true;
-    void getPreviaPermissao().then((permitido) => {
-      if (ativo) setCanPreview(permitido);
-    });
-    return () => {
-      ativo = false;
-    };
-  }, []);
 
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [selectedRows, setSelectedRows] = useState<API.DeviceItem[]>([]);
@@ -436,9 +420,7 @@ const DeviceList: React.FC<DeviceListProps> = ({
       )
     : baseColumns;
 
-  const actionWidth = deviceGroupGuid
-    ? 90
-    : (hasDisabledDevice ? 240 : 170) + (canPreview ? 80 : 0);
+  const actionWidth = deviceGroupGuid ? 90 : hasDisabledDevice ? 240 : 170;
 
   const actionColumn = getActionColumn(
     {
@@ -455,8 +437,6 @@ const DeviceList: React.FC<DeviceListProps> = ({
       canStatus: access.canDevicesStatus,
       canDelete: access.canDevicesDelete,
       canManageGroup: access.isSuperAdmin,
-      canPreview,
-      onPreview: setPreviewDevice,
     },
     actionWidth,
   );
@@ -668,20 +648,6 @@ const DeviceList: React.FC<DeviceListProps> = ({
           onSuccess={() => actionRef.current?.reload()}
         />
       )}
-
-      <PreviaModal
-        open={previewDevice !== null}
-        device={
-          previewDevice
-            ? {
-                guid: previewDevice.guid,
-                id: previewDevice.id,
-                alias: previewDevice.info?.device_name,
-              }
-            : null
-        }
-        onClose={() => setPreviewDevice(null)}
-      />
 
       <EditDeviceModal
         open={editModalVisible}

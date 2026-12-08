@@ -6,6 +6,7 @@ import {
   PREVIA_PEDIDO_TTL_MS,
   PREVIA_QUALIDADE,
   PREVIA_RESULTADO_TTL_MS,
+  PreviaModo,
   PreviaSituacao,
 } from './previa.constants';
 
@@ -23,6 +24,9 @@ interface Pedido {
   uuid: string;
   deviceId: string;
   userGuid: string;
+  modo: PreviaModo;
+  /** Sessão do modo automático que fez o pedido (conta as capturas). */
+  sessao: string | null;
   criadoEm: number;
   enviadoAoDispositivo: boolean;
   resultado: PreviaResultado | null;
@@ -70,11 +74,25 @@ export class PreviaStoreService implements OnModuleDestroy {
     return this.pedidos.size;
   }
 
-  criar(input: { userGuid: string; uuid: string; deviceId: string }): string {
+  criar(input: {
+    userGuid: string;
+    uuid: string;
+    deviceId: string;
+    modo?: PreviaModo;
+    sessao?: string | null;
+  }): string {
     this.limpar();
+    const modo = input.modo ?? 'clique';
     for (const aberto of this.pedidos.values()) {
       if (aberto.uuid !== input.uuid || aberto.resultado) continue;
-      if (aberto.userGuid === input.userGuid) return aberto.pedido;
+      if (aberto.userGuid === input.userGuid) {
+        // O clique manda: se a TI pediu no menu, a visualização é auditada.
+        if (modo === 'clique' && aberto.modo === 'auto') {
+          aberto.modo = 'clique';
+          aberto.sessao = null;
+        }
+        return aberto.pedido;
+      }
       throw new PreviaOcupadaError('Já existe uma prévia em andamento.');
     }
     if (this.pedidos.size >= PREVIA_MAX_PEDIDOS) {
@@ -86,6 +104,8 @@ export class PreviaStoreService implements OnModuleDestroy {
       uuid: input.uuid,
       deviceId: input.deviceId,
       userGuid: input.userGuid,
+      modo,
+      sessao: modo === 'auto' ? (input.sessao ?? null) : null,
       criadoEm: this.now(),
       enviadoAoDispositivo: false,
       resultado: null,
@@ -153,9 +173,21 @@ export class PreviaStoreService implements OnModuleDestroy {
   }
 
   /** Dados do pedido para a auditoria (sem imagem). */
-  info(pedidoId: string): { uuid: string; deviceId: string } | null {
+  info(pedidoId: string): {
+    uuid: string;
+    deviceId: string;
+    modo: PreviaModo;
+    sessao: string | null;
+  } | null {
     const pedido = this.pedidos.get(pedidoId);
-    return pedido ? { uuid: pedido.uuid, deviceId: pedido.deviceId } : null;
+    return pedido
+      ? {
+          uuid: pedido.uuid,
+          deviceId: pedido.deviceId,
+          modo: pedido.modo,
+          sessao: pedido.sessao,
+        }
+      : null;
   }
 
   private limpar(): void {

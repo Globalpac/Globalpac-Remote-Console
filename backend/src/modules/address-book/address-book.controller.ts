@@ -30,6 +30,7 @@ import {
 } from './dto';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { AddressBookRuleService } from './services/address-book-rule.service';
+import { PreviaAcessoService } from '../previa/previa-acesso.service';
 import { RequirePermission } from '../rbac/decorators/require-permission.decorator';
 
 /**
@@ -72,6 +73,7 @@ export class AddressBookController {
   constructor(
     private readonly addressBookService: AddressBookService,
     private readonly ruleService: AddressBookRuleService,
+    private readonly previaAcesso: PreviaAcessoService,
   ) {}
 
   // ============ Legacy API ============
@@ -366,11 +368,13 @@ export class AddressBookController {
    */
   @Get('peers')
   @HttpCode(HttpStatus.OK)
-  getPeersGet(
+  async getPeersGet(
     @Query() query: PeersQueryDto,
     @CurrentUser('id') userId: number,
   ) {
-    return this.addressBookService.getPeers(query, String(userId));
+    return this.addressBookService.getPeers(query, String(userId), {
+      includeDeviceUuid: await this.previaAcesso.podeVer(String(userId)),
+    });
   }
 
   /**
@@ -383,12 +387,16 @@ export class AddressBookController {
    */
   @Post('peers')
   @HttpCode(HttpStatus.OK)
-  getPeers(@Query() query: PeersQueryDto, @CurrentUser('id') userId: number) {
+  async getPeers(
+    @Query() query: PeersQueryDto,
+    @CurrentUser('id') userId: number,
+  ) {
     // RustDesk 1.5.3 pulls peers with POST and reads password (shared
     // books) or hash (personal books) to connect. The console listing
     // uses GET and must not receive either secret.
     return this.addressBookService.getPeers(query, String(userId), {
       includeClientCredentials: true,
+      includeDeviceUuid: await this.previaAcesso.podeVer(String(userId)),
     });
   }
 

@@ -61,6 +61,7 @@ export class AddressBookPeerService {
       rule: ShareRule,
     ) => Promise<AddressBook>,
     includeClientCredentials = false,
+    includeDeviceUuid = false,
   ) {
     const {
       current = 1,
@@ -165,6 +166,7 @@ export class AddressBookPeerService {
     // Assemble the response data. Listing responses omit the connection
     // secret. The RustDesk 1.5.3 client pulls with POST and needs one
     // field: hash on a personal book, password on every other book.
+    const onlineSince = new Date(Date.now() - ONLINE_WINDOW_MS);
     const data = peers.map((p) => {
       const peerRecord = peerMap.get(p.deviceId);
       const sysinfo = sysinfoMap.get(p.deviceId);
@@ -178,6 +180,8 @@ export class AddressBookPeerService {
         tags: string[];
         note: string;
         hasPassword: boolean;
+        online: boolean;
+        device_uuid?: string;
         hash?: string;
         password?: string;
       } = {
@@ -189,7 +193,10 @@ export class AddressBookPeerService {
         tags: p.tagLinks?.map((link) => link.tag.name) || [],
         note: p.note,
         hasPassword: credential.length > 0,
+        online: isOnline(peerRecord?.lastHeartbeat, onlineSince),
       };
+      // O uuid do dispositivo só vai para quem pode ver a prévia (grupo da TI com 2FA).
+      if (includeDeviceUuid && peerRecord) row.device_uuid = peerRecord.uuid;
       if (includeClientCredentials && credential) {
         if (addressBook.isPersonal) row.hash = credential;
         else row.password = credential;
@@ -454,6 +461,16 @@ export class AddressBookPeerService {
  * Personal books read hash. Every other book reads password.
  * Older rows may have the preset secret in the other column.
  */
+/** Online = heartbeat no último minuto (mesma regra da lista de dispositivos). */
+const ONLINE_WINDOW_MS = 60 * 1000;
+
+function isOnline(
+  lastHeartbeat: Date | null | undefined,
+  since: Date,
+): boolean {
+  return !!lastHeartbeat && new Date(lastHeartbeat) > since;
+}
+
 function clientCredential(peer: AddressBookPeer, isPersonal: boolean): string {
   if (isPersonal) return peer.hash || peer.password || '';
   return peer.password || peer.hash || '';

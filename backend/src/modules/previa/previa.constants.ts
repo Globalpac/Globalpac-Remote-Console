@@ -13,8 +13,23 @@ export const PREVIA_PEDIDO_TTL_MS = 45_000;
 /** Tempo que a imagem pronta espera a TI buscar. Depois é apagada. */
 export const PREVIA_RESULTADO_TTL_MS = 15_000;
 
-/** Limite de pedidos abertos ao mesmo tempo no Console inteiro. */
-export const PREVIA_MAX_PEDIDOS = 50;
+/** Limite de pedidos abertos ao mesmo tempo no Console inteiro (12 por pessoa da TI no modo automático). */
+export const PREVIA_MAX_PEDIDOS = 200;
+
+/**
+ * Modo da prévia, gravado na auditoria.
+ * - clique: a TI pediu no menu da máquina. Cada pedido e cada visualização ficam na auditoria.
+ * - auto: miniatura automática no cartão. Só ligar e desligar ficam na auditoria, com a contagem.
+ */
+export const PREVIA_MODOS = ['clique', 'auto'] as const;
+export type PreviaModo = (typeof PREVIA_MODOS)[number];
+
+/** Modo automático: o app atualiza a cada 15 s, no máximo 12 cartões por vez. */
+export const PREVIA_AUTO_INTERVALO_S = 15;
+export const PREVIA_AUTO_MAX_LOTE = 12;
+
+/** Sessão automática sem nenhum pedido por este tempo é encerrada (e auditada). */
+export const PREVIA_AUTO_OCIOSO_MS = 5 * 60_000;
 
 /** Largura máxima e qualidade JPEG pedidas ao Conecta. */
 export const PREVIA_LARGURA = 320;

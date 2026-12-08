@@ -71,14 +71,19 @@ export class PreviaAcessoService {
     }
   }
 
-  /** Grupo da TI + acesso à máquina. Devolve a máquina. */
-  async exigirMaquina(userGuid: string, uuid: string): Promise<Peer> {
-    await this.exigirTi(userGuid);
+  /** Só o acesso à máquina (devices.view, com o escopo por grupo de dispositivos). */
+  async exigirAcessoMaquina(userGuid: string, uuid: string): Promise<Peer> {
     const { peer } = await this.rbac.assertDeviceAccess(
       userGuid,
       'devices.view',
       uuid,
     );
     return peer;
+  }
+
+  /** Grupo da TI + acesso à máquina. Devolve a máquina. */
+  async exigirMaquina(userGuid: string, uuid: string): Promise<Peer> {
+    await this.exigirTi(userGuid);
+    return this.exigirAcessoMaquina(userGuid, uuid);
   }
 }

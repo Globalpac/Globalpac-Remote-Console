@@ -1,7 +1,6 @@
 import {
   DeleteOutlined,
   EditOutlined,
-  EyeOutlined,
   MinusCircleOutlined,
   PlusCircleOutlined,
 } from '@ant-design/icons';
@@ -16,9 +15,6 @@ export interface ActionColumnCallbacks {
   onDisable: (guid: string) => void;
   onDelete: (guid: string) => void;
   onRemoveFromGroup: (deviceId: string) => void;
-  /** Prévia da tela (#20). Só aparece para o grupo da TI. */
-  onPreview?: (record: API.DeviceItem) => void;
-  canPreview?: boolean;
   deviceGroupGuid?: string;
   canEdit: boolean;
   canStatus: boolean;
@@ -42,8 +38,6 @@ export const getActionColumn = (
     canStatus,
     canDelete,
     canManageGroup,
-    onPreview,
-    canPreview = false,
   } = callbacks;
 
   return {
@@ -56,7 +50,7 @@ export const getActionColumn = (
     hideInTable:
       deviceGroupGuid !== undefined
         ? !canManageGroup
-        : !canEdit && !canStatus && !canDelete && !canPreview,
+        : !canEdit && !canStatus && !canDelete,
     render: (_: unknown, record: API.DeviceItem) => {
       const isDisabled = record.status === 0;
 
@@ -100,18 +94,6 @@ export const getActionColumn = (
       // Normal device list (not in device group context)
       return (
         <Space size={0} separator={<Divider orientation="vertical" />}>
-          {canPreview && onPreview && (
-            <Button
-              key="preview"
-              type="link"
-              size="small"
-              icon={<EyeOutlined />}
-              disabled={record.is_online === false || record.status === 0}
-              onClick={() => onPreview(record)}
-            >
-              Prévia
-            </Button>
-          )}
           {canEdit && (
             <Button
               key="edit"
