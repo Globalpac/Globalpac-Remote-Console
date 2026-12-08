@@ -31,6 +31,7 @@ import { RbacGuard } from './modules/rbac/guards/rbac.guard';
 import { ConsoleAuditInterceptor } from './modules/rbac/interceptors/console-audit.interceptor';
 import { WebClientModule } from './modules/web-client/web-client.module';
 import { RemotoModule } from './modules/remoto/remoto.module';
+import { PreviaModule } from './modules/previa/previa.module';
 
 /**
  * Application root module
@@ -105,6 +106,7 @@ import { RemotoModule } from './modules/remoto/remoto.module';
     ServerManagementModule,
     WebClientModule,
     RemotoModule,
+    PreviaModule,
   ],
   providers: [
     {

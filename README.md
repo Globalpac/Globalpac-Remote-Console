@@ -54,6 +54,8 @@ Num banco vazio é criada uma conta de administrador. Defina a senha em `ADMIN_P
 
 O idioma padrão é português (`pt-BR`). A marca d'água da tela é o nome do usuário logado.
 
+**Prévia da tela (POC, em teste):** na lista de dispositivos, o grupo de usuários `TI` (com 2FA) pede uma miniatura da tela e a situação de uma máquina com o Globalpac Conecta, sem abrir conexão. A imagem fica só na memória por segundos e cada prévia vai para a auditoria. Detalhes em [backend/docs/previa-tela.md](backend/docs/previa-tela.md) ([Globalpac-Remote#20](https://github.com/Globalpac/Globalpac-Remote/issues/20)).
+
 ## Como rodar
 
 ### Subir
