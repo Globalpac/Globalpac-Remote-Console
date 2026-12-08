@@ -8,11 +8,13 @@ import { Peer } from '../../common/entities';
 import { DeviceTombstone } from '../device-group/entities/device-tombstone.entity';
 import { ActiveConnection } from './entities/active-connection.entity';
 import { StrategyModule } from '../strategy/strategy.module';
+import { PreviaStoreModule } from '../previa/previa-store.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Peer, ActiveConnection, DeviceTombstone]),
     StrategyModule,
+    PreviaStoreModule,
   ],
   controllers: [HeartbeatController],
   providers: [HeartbeatService, DisconnectStoreService, HeartbeatCacheService],

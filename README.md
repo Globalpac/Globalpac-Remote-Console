@@ -56,6 +56,8 @@ O idioma padrão é português (`pt-BR`). A marca d'água da tela é o nome do u
 
 Agenda compartilhada da TI, 2FA obrigatório e desligamento de quem sai: [backend/docs/agenda-compartilhada-ti.md](backend/docs/agenda-compartilhada-ti.md).
 
+**Prévia da tela no app da TI (POC, em teste):** o app Globalpac da TI mostra a situação e uma miniatura da tela de uma máquina com o Globalpac Conecta, sem abrir conexão: no item **Prévia** do cartão (a cada clique, auditado) ou em miniatura automática no cartão (desligada por padrão; a auditoria grava só o ligar e o desligar, com a contagem). O Console só serve a API; não há tela web. Só o grupo `TI` com 2FA vê, a imagem fica só na memória por segundos. Detalhes em [backend/docs/previa-tela.md](backend/docs/previa-tela.md) ([Globalpac-Remote#20](https://github.com/Globalpac/Globalpac-Remote/issues/20)).
+
 ## Como rodar
 
 ### Subir

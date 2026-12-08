@@ -8,6 +8,8 @@ import { ActiveConnection } from './entities/active-connection.entity';
 import { DisconnectStoreService } from './services/disconnect-store.service';
 import { HeartbeatCacheService } from './services/heartbeat-cache.service';
 import { StrategyService } from '../strategy/strategy.service';
+import { PreviaStoreService } from '../previa/previa-store.service';
+import { PREVIA_HEARTBEAT_CAMPO } from '../previa/previa.constants';
 
 @Injectable()
 export class HeartbeatService {
@@ -23,6 +25,7 @@ export class HeartbeatService {
     private disconnectStoreService: DisconnectStoreService,
     private strategyService: StrategyService,
     private heartbeatCacheService: HeartbeatCacheService,
+    private previaStore: PreviaStoreService,
   ) {}
 
   async handleHeartbeat(data: HeartbeatDto) {
@@ -76,8 +79,14 @@ export class HeartbeatService {
       ? await this.resolveStrategy(existingPeer, data.modified_at)
       : null;
 
+    // Prévia da tela (#20): só máquina já cadastrada, e o pedido sai uma vez só.
+    const previa = existingPeer
+      ? this.previaStore.paraHeartbeat(data.uuid)
+      : null;
+
     return {
       ...(disconnect.length > 0 ? { disconnect } : {}),
+      ...(previa ? { [PREVIA_HEARTBEAT_CAMPO]: previa } : {}),
       ...(strategyResult
         ? {
             strategy: { config_options: strategyResult.config_options },

@@ -125,7 +125,10 @@ export class AddressBookService {
   async getPeers(
     query: PeersQueryDto,
     userId?: string,
-    options?: { includeClientCredentials?: boolean },
+    options?: {
+      includeClientCredentials?: boolean;
+      includeDeviceUuid?: boolean;
+    },
   ) {
     return this.peerService.getPeers(
       query,
@@ -133,6 +136,7 @@ export class AddressBookService {
       (abGuid: string, uId: string, rule: ShareRule) =>
         this.permissionService.checkAddressBookAccess(abGuid, uId, rule),
       options?.includeClientCredentials === true,
+      options?.includeDeviceUuid === true,
     );
   }
 
