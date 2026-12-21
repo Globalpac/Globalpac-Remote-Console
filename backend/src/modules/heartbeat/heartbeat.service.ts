@@ -10,6 +10,7 @@ import { HeartbeatCacheService } from './services/heartbeat-cache.service';
 import { StrategyService } from '../strategy/strategy.service';
 import { PreviaStoreService } from '../previa/previa-store.service';
 import { PREVIA_HEARTBEAT_CAMPO } from '../previa/previa.constants';
+import { ClientesService } from '../clientes/clientes.service';
 
 @Injectable()
 export class HeartbeatService {
@@ -26,6 +27,7 @@ export class HeartbeatService {
     private strategyService: StrategyService,
     private heartbeatCacheService: HeartbeatCacheService,
     private previaStore: PreviaStoreService,
+    private clientesService?: ClientesService,
   ) {}
 
   async handleHeartbeat(data: HeartbeatDto) {
@@ -64,6 +66,16 @@ export class HeartbeatService {
       });
       await this.peerRepository.save(peer);
       this.logger.log(`New device ${data.uuid} registered`);
+    }
+
+    // Acesso contínuo (#55): entra ou sai da agenda "Clientes" conforme o estado enviado.
+    if (data['globalpac-clientes']) {
+      await this.clientesService?.aplicarHeartbeat(
+        data.uuid,
+        data.id,
+        data['globalpac-clientes'],
+        data['globalpac-clientes-senha'],
+      );
     }
 
     if (data.conns !== undefined) {

@@ -318,6 +318,11 @@ export class AddressBookService {
     return this.ruleService.getWebSharedAddressBooks(userId, query);
   }
 
+  /** Nome e tipo da agenda, sem checar permissão (uso interno de auditoria, #55). */
+  async getAddressBookByGuid(guid: string) {
+    return this.addressBookRepository.findOne({ where: { guid } });
+  }
+
   async getWebSharedAddressBook(guid: string, userId: string) {
     return this.ruleService.getWebSharedAddressBook(guid, userId);
   }
