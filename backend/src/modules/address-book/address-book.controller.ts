@@ -12,6 +12,11 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { AddressBookService } from './services';
+import { RbacAuditService } from '../rbac/services/rbac-audit.service';
+import {
+  CLIENTES_AB_NOME,
+  CLIENTES_TARGET_TYPE,
+} from '../clientes/clientes.constants';
 import {
   AddPeerDto,
   UpdatePeerDto,
@@ -74,6 +79,7 @@ export class AddressBookController {
     private readonly addressBookService: AddressBookService,
     private readonly ruleService: AddressBookRuleService,
     private readonly previaAcesso: PreviaAcessoService,
+    private readonly rbacAudit: RbacAuditService,
   ) {}
 
   // ============ Legacy API ============
@@ -394,10 +400,48 @@ export class AddressBookController {
     // RustDesk 1.5.3 pulls peers with POST and reads password (shared
     // books) or hash (personal books) to connect. The console listing
     // uses GET and must not receive either secret.
-    return this.addressBookService.getPeers(query, String(userId), {
-      includeClientCredentials: true,
-      includeDeviceUuid: await this.previaAcesso.podeVer(String(userId)),
-    });
+    const result = await this.addressBookService.getPeers(
+      query,
+      String(userId),
+      {
+        includeClientCredentials: true,
+        includeDeviceUuid: await this.previaAcesso.podeVer(String(userId)),
+      },
+    );
+    // Agenda "Clientes" (#55): registra quem buscou as máquinas (e a senha fixa) para conectar.
+    // É o registro de "quem acessou": a conexão em si não leva a conta logada.
+    await this.auditarLeituraClientes(query.ab, String(userId), result);
+    return result;
+  }
+
+  private async auditarLeituraClientes(
+    abGuid: string,
+    userId: string,
+    result: unknown,
+  ): Promise<void> {
+    try {
+      const ab = await this.addressBookService.getAddressBookByGuid(abGuid);
+      const nome =
+        (ab as { name?: string; isPersonal?: boolean } | null) ?? null;
+      if (
+        !nome?.name ||
+        nome.isPersonal ||
+        nome.name.trim().toLowerCase() !== CLIENTES_AB_NOME.toLowerCase()
+      ) {
+        return;
+      }
+      const lista = (result as { data?: Array<{ id?: string }> })?.data ?? [];
+      await this.rbacAudit.record({
+        actorUserGuid: userId,
+        targetType: CLIENTES_TARGET_TYPE,
+        targetGuid: abGuid,
+        action: 'clientes_lista_consultada',
+        result: 'allowed',
+        afterState: { maquinas: lista.map((p) => p.id).filter(Boolean) },
+      });
+    } catch {
+      // Auditoria da consulta não pode derrubar a agenda.
+    }
   }
 
   /**

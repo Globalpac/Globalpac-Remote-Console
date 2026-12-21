@@ -4,6 +4,8 @@ import {
   IsNotEmpty,
   IsOptional,
   IsArray,
+  IsIn,
+  MaxLength,
 } from 'class-validator';
 
 /**
@@ -34,4 +36,19 @@ export class HeartbeatDto {
   @IsOptional()
   @IsArray()
   conns?: number[];
+
+  /**
+   * Acesso contínuo do Suporte instalado (#55): "on" ou "off".
+   */
+  @IsOptional()
+  @IsIn(['on', 'off'])
+  'globalpac-clientes'?: string;
+
+  /**
+   * Senha fixa do acesso contínuo (#55), só com "on". Nunca vai para log.
+   */
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  'globalpac-clientes-senha'?: string;
 }

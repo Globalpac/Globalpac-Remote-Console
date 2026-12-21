@@ -1,3 +1,4 @@
+import { RbacModule } from '../rbac/rbac.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AddressBookController } from './address-book.controller';
@@ -55,6 +56,7 @@ import { PreviaAcessoModule } from '../previa/previa-acesso.module';
     ]),
     UserGroupModule,
     PreviaAcessoModule,
+    RbacModule,
   ],
   controllers: [AddressBookController],
   providers: [
