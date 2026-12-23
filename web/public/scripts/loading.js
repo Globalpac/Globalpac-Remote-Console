@@ -1,202 +1,48 @@
+var CSS = "/*\n * @globalpac-ti/ui \u2014 carregamento (PageLoading e ProductSpinner).\n * Chega por components.css. O estado sem anima\u00e7\u00e3o \u00e9 a marca completa: a anima\u00e7\u00e3o s\u00f3\n * existe quando a pessoa n\u00e3o pediu movimento reduzido.\n */\n\n/* Os mesmos clareamentos de tokens.css, que l\u00e1 s\u00f3 valem quando o pr\u00f3prio elemento tem .dark.\n   Fora de @layer: o [data-product] de tokens.css tamb\u00e9m est\u00e1 fora e venceria. */\n:is(.dark, [data-theme=\"dark\"]) .gp-loader[data-product=\"pessoal\"] { --product: #8f89f0; }\n:is(.dark, [data-theme=\"dark\"]) .gp-loader[data-product=\"fiscal\"] { --product: #c98f5c; }\n:is(.dark, [data-theme=\"dark\"]) .gp-loader[data-product=\"contabil\"] { --product: #5cb878; }\n:is(.dark, [data-theme=\"dark\"]) .gp-loader[data-product=\"nr1\"] { --product: #8794a6; }\n:is(.dark, [data-theme=\"dark\"]) .gp-loader[data-product=\"admin_panel\"] { --product: #e5534b; }\n:is(.dark, [data-theme=\"dark\"]) .gp-loader[data-product=\"conta\"] { --product: #7ea0c8; }\n\n@layer components {\n  .gp-loader { color: var(--product); }\n  /* EDMAR: o azul do wordmark animado, nos dois temas. */\n  .gp-loader[data-product=\"edmar\"] { color: #2563eb; }\n\n  .gp-page-loading {\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: var(--space-3);\n    min-height: 100vh;\n    min-height: 100dvh;\n    background: hsl(var(--muted) / 0.3);\n  }\n  .gp-page-loading > .gp-loader__svg { width: 6rem; height: 6rem; }\n  .gp-page-loading > .gp-loader__svg[data-kind=\"wordmark\"] { width: min(72vw, 16rem); max-width: 100%; height: auto; aspect-ratio: 572 / 248; }\n\n  .gp-spinner { --_s: 2.5rem; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); }\n  .gp-spinner[data-size=\"sm\"] { --_s: 1.5rem; }\n  .gp-spinner[data-size=\"lg\"] { --_s: 4rem; }\n  .gp-spinner[data-centered] { display: flex; width: 100%; padding-block: var(--space-8); }\n  .gp-spinner > .gp-loader__svg { flex: none; width: var(--_s); height: var(--_s); }\n\n  /* Em tamanho pequeno o tra\u00e7o original do logo some: engrossa. */\n  .gp-spinner[data-size=\"sm\"] [data-symbol] path { stroke-width: 2.4; }\n  .gp-spinner[data-size=\"md\"] [data-symbol] path { stroke-width: 2; }\n\n  .gp-loader__svg { display: block; overflow: visible; }\n  .gp-loader__track { opacity: 0.18; }\n  .gp-loader__label { font-size: var(--text-sm); color: hsl(var(--muted-foreground)); }\n  .gp-loader__sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }\n  /* Na marca preenchida o contorno s\u00f3 existe durante a anima\u00e7\u00e3o. */\n  .gp-loader__svg:not([data-kind=\"line\"]) .gp-loader__trace { opacity: 0; }\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .gp-loader__svg[data-kind=\"line\"] .gp-loader__trace {\n    stroke-dasharray: 100 102;\n    animation: gp-loader-line 2.4s ease-in-out infinite;\n  }\n  .gp-loader__svg:not([data-kind=\"line\"]) .gp-loader__trace {\n    stroke-dasharray: 100 102;\n    animation: gp-loader-outline 3.2s ease-in-out infinite;\n  }\n  .gp-loader__fill { animation: gp-loader-fill 3.2s ease-in-out infinite; }\n}\n\n/* Desenha, faz uma pausa curta e apaga a partir do come\u00e7o, sobre o trilho: sem piscar. */\n@keyframes gp-loader-line {\n  0% { stroke-dashoffset: 101; }\n  50%, 70% { stroke-dashoffset: 0; }\n  100% { stroke-dashoffset: -101; }\n}\n@keyframes gp-loader-outline {\n  0% { stroke-dashoffset: 101; opacity: 1; }\n  55% { stroke-dashoffset: 0; opacity: 1; }\n  70%, 100% { stroke-dashoffset: 0; opacity: 0; }\n}\n@keyframes gp-loader-fill {\n  0%, 40% { opacity: 0; }\n  65%, 85% { opacity: 1; }\n  100% { opacity: 0; }\n}\n\n/*\n * Wordmark do EDMAR: tempos do logo-EDMAR-animado.svg num ciclo de 2.8 s. Escreve at\u00e9 1,35 s,\n * segura at\u00e9 2,25 s, some at\u00e9 2,6 s e recome\u00e7a. Cada tra\u00e7o tem seus keyframes, e n\u00e3o\n * animation-delay (que s\u00f3 vale na primeira volta).\n */\n@layer components {\n  .gp-edmar-draw { fill: none; stroke-width: 6.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; }\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  .gp-loader__svg[data-kind=\"wordmark\"] { animation: gp-edmar-cycle 2.8s linear infinite; }\n  .gp-edmar-draw { animation: 2.8s linear infinite; }\n  .gp-edmar-draw:nth-of-type(1) { animation-name: gp-edmar-draw-1; }\n  .gp-edmar-draw:nth-of-type(2) { animation-name: gp-edmar-draw-2; }\n  .gp-edmar-draw:nth-of-type(3) { animation-name: gp-edmar-draw-3; }\n  .gp-edmar-draw:nth-of-type(4) { animation-name: gp-edmar-draw-4; }\n  .gp-edmar-draw:nth-of-type(5) { animation-name: gp-edmar-draw-5; }\n  .gp-edmar-draw:nth-of-type(6) { animation-name: gp-edmar-draw-6; }\n  .gp-edmar-draw:nth-of-type(7) { animation-name: gp-edmar-draw-7; }\n  .gp-edmar-draw:nth-of-type(8) { animation-name: gp-edmar-draw-8; }\n  .gp-edmar-draw:nth-of-type(9) { animation-name: gp-edmar-draw-9; }\n  .gp-edmar-draw:nth-of-type(10) { animation-name: gp-edmar-draw-10; }\n  .gp-edmar-draw:nth-of-type(11) { animation-name: gp-edmar-draw-11; }\n  .gp-edmar-draw:nth-of-type(12) { animation-name: gp-edmar-draw-12; }\n  .gp-edmar-draw:nth-of-type(13) { animation-name: gp-edmar-draw-13; }\n  .gp-edmar-draw:nth-of-type(14) { animation-name: gp-edmar-draw-14; }\n  .gp-edmar-draw:nth-of-type(15) { animation-name: gp-edmar-draw-15; }\n  .gp-edmar-draw:nth-of-type(16) { animation-name: gp-edmar-draw-16; }\n  .gp-edmar-draw:nth-of-type(17) { animation-name: gp-edmar-draw-17; }\n  .gp-edmar-draw:nth-of-type(18) { animation-name: gp-edmar-draw-18; }\n  .gp-edmar-draw-fill { animation: gp-edmar-fill 2.8s linear infinite; }\n}\n\n@keyframes gp-edmar-cycle { 0%, 80.3571% { opacity: 1; animation-timing-function: ease-in-out; } 92.8571%, 100% { opacity: 0; } }\n@keyframes gp-edmar-fill { 0%, 45.0357% { opacity: 0; animation-timing-function: ease-out; } 48.2143%, 100% { opacity: 1; } }\n@keyframes gp-edmar-draw-1 { 0%, 2.7143% { stroke-dashoffset: 1; opacity: 0; } 2.7234% { stroke-dashoffset: 0.995; opacity: 1; } 4.5357%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-2 { 0%, 4.5357% { stroke-dashoffset: 1; opacity: 0; } 4.5359% { stroke-dashoffset: 0.995; opacity: 1; } 4.5714%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-3 { 0%, 4.5357% { stroke-dashoffset: 1; opacity: 0; } 4.5512% { stroke-dashoffset: 0.995; opacity: 1; } 7.6429%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-4 { 0%, 8.75% { stroke-dashoffset: 1; opacity: 0; } 8.7618% { stroke-dashoffset: 0.995; opacity: 1; } 11.1071%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-5 { 0%, 11.1071% { stroke-dashoffset: 1; opacity: 0; } 11.1086% { stroke-dashoffset: 0.995; opacity: 1; } 11.3929%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-6 { 0%, 11.4286% { stroke-dashoffset: 1; opacity: 0; } 11.4463% { stroke-dashoffset: 0.995; opacity: 1; } 14.9643%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-7 { 0%, 14.9643% { stroke-dashoffset: 1; opacity: 0; } 14.9666% { stroke-dashoffset: 0.995; opacity: 1; } 15.4286%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-8 { 0%, 16.4643% { stroke-dashoffset: 1; opacity: 0; } 16.4743% { stroke-dashoffset: 0.995; opacity: 1; } 18.4643%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-9 { 0%, 18.5% { stroke-dashoffset: 1; opacity: 0; } 18.5102% { stroke-dashoffset: 0.995; opacity: 1; } 20.5357%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-10 { 0%, 20.5357% { stroke-dashoffset: 1; opacity: 0; } 20.5452% { stroke-dashoffset: 0.995; opacity: 1; } 22.4286%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-11 { 0%, 22.4286% { stroke-dashoffset: 1; opacity: 0; } 22.4436% { stroke-dashoffset: 0.995; opacity: 1; } 25.4286%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-12 { 0%, 25.4286% { stroke-dashoffset: 1; opacity: 0; } 25.4379% { stroke-dashoffset: 0.995; opacity: 1; } 27.2857%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-13 { 0%, 28.3571% { stroke-dashoffset: 1; opacity: 0; } 28.363% { stroke-dashoffset: 0.995; opacity: 1; } 29.5357%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-14 { 0%, 29.5357% { stroke-dashoffset: 1; opacity: 0; } 29.5529% { stroke-dashoffset: 0.995; opacity: 1; } 32.9643%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-15 { 0%, 32.9643% { stroke-dashoffset: 1; opacity: 0; } 32.9734% { stroke-dashoffset: 0.995; opacity: 1; } 34.7857%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-16 { 0%, 34.75% { stroke-dashoffset: 1; opacity: 0; } 34.7507% { stroke-dashoffset: 0.995; opacity: 1; } 34.8929%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-17 { 0%, 34.8929% { stroke-dashoffset: 1; opacity: 0; } 34.9259% { stroke-dashoffset: 0.995; opacity: 1; } 41.5%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n@keyframes gp-edmar-draw-18 { 0%, 42.5714% { stroke-dashoffset: 1; opacity: 0; } 42.5838% { stroke-dashoffset: 0.995; opacity: 1; } 45.0357%, 100% { stroke-dashoffset: 0; opacity: 1; } }\n\n/* Tokens do pacote, escopados no loader (mesmos valores de tokens.css). */\n.gp-loader { --background: 214 38% 94%; --product: #024194; --muted: 214 40% 93%; --muted-foreground: 215 19% 34%; --space-3: 0.75rem; --text-sm: 0.875rem; }\n.gp-loader[data-theme=\"dark\"] { --muted: 217 33% 17.5%; --muted-foreground: 215 20% 68%; }\n.gp-loader.gp-page-loading { background: linear-gradient(hsl(var(--muted) / 0.3), hsl(var(--muted) / 0.3)), hsl(var(--background)); }\nhtml, body, #root { height: 100%; margin: 0; padding: 0; }\n/* Marca pr\u00f3pria do console (logo.svg) enquanto o produto n\u00e3o est\u00e1 no registro do pacote. */\n.gp-page-loading > .gp-console-loading__logo { display: block; width: 7rem; height: 7rem; }\n@media (prefers-reduced-motion: no-preference) {\n  .gp-console-loading__logo { animation: gp-console-loading-pulse 2.4s ease-in-out infinite; }\n}\n@keyframes gp-console-loading-pulse {\n  0%, 100% { opacity: 1; transform: scale(1); }\n  50% { opacity: 0.72; transform: scale(0.96); }\n}\n";
+
 /**
- * Loading placeholder
- * Avoids a blank screen on first load
+ * Placeholder inicial: evita tela em branco antes do bundle.
+ * Mesma tela de carregamento padrão do @globalpac-ti/ui 0.12.0 usada em
+ * src/components/PageLoading. Enquanto "remote_console" não está no registro
+ * do pacote, mostra o logo do próprio console (logo.svg); o produto fica em
+ * src/components/PageLoading/product.ts.
  */
 (function () {
-  const _root = document.querySelector('#root');
-  if (_root && _root.innerHTML === '') {
-    _root.innerHTML = `
-      <style>
-        html,
-        body,
-        #root {
-          height: 100%;
-          margin: 0;
-          padding: 0;
-        }
-        #root {
-          background-repeat: no-repeat;
-          background-size: 100% auto;
-        }
-
-        .loading-title {
-          font-size: 1.1rem;
-        }
-
-        .loading-sub-title {
-          margin-top: 20px;
-          font-size: 1rem;
-          color: #888;
-        }
-
-        .page-loading-warp {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 26px;
-        }
-        .ant-spin {
-          position: absolute;
-          display: none;
-          -webkit-box-sizing: border-box;
-          box-sizing: border-box;
-          margin: 0;
-          padding: 0;
-          color: rgba(0, 0, 0, 0.65);
-          color: #1890ff;
-          font-size: 14px;
-          font-variant: tabular-nums;
-          line-height: 1.5;
-          text-align: center;
-          list-style: none;
-          opacity: 0;
-          -webkit-transition: -webkit-transform 0.3s
-            cubic-bezier(0.78, 0.14, 0.15, 0.86);
-          transition: -webkit-transform 0.3s
-            cubic-bezier(0.78, 0.14, 0.15, 0.86);
-          transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-          transition: transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86),
-            -webkit-transform 0.3s cubic-bezier(0.78, 0.14, 0.15, 0.86);
-          -webkit-font-feature-settings: "tnum";
-          font-feature-settings: "tnum";
-        }
-
-        .ant-spin-spinning {
-          position: static;
-          display: inline-block;
-          opacity: 1;
-        }
-
-        .ant-spin-dot {
-          position: relative;
-          display: inline-block;
-          width: 20px;
-          height: 20px;
-          font-size: 20px;
-        }
-
-        .ant-spin-dot-item {
-          position: absolute;
-          display: block;
-          width: 9px;
-          height: 9px;
-          background-color: #1890ff;
-          border-radius: 100%;
-          -webkit-transform: scale(0.75);
-          -ms-transform: scale(0.75);
-          transform: scale(0.75);
-          -webkit-transform-origin: 50% 50%;
-          -ms-transform-origin: 50% 50%;
-          transform-origin: 50% 50%;
-          opacity: 0.3;
-          -webkit-animation: antspinmove 1s infinite linear alternate;
-          animation: antSpinMove 1s infinite linear alternate;
-        }
-
-        .ant-spin-dot-item:nth-child(1) {
-          top: 0;
-          left: 0;
-        }
-
-        .ant-spin-dot-item:nth-child(2) {
-          top: 0;
-          right: 0;
-          -webkit-animation-delay: 0.4s;
-          animation-delay: 0.4s;
-        }
-
-        .ant-spin-dot-item:nth-child(3) {
-          right: 0;
-          bottom: 0;
-          -webkit-animation-delay: 0.8s;
-          animation-delay: 0.8s;
-        }
-
-        .ant-spin-dot-item:nth-child(4) {
-          bottom: 0;
-          left: 0;
-          -webkit-animation-delay: 1.2s;
-          animation-delay: 1.2s;
-        }
-
-        .ant-spin-dot-spin {
-          -webkit-transform: rotate(45deg);
-          -ms-transform: rotate(45deg);
-          transform: rotate(45deg);
-          -webkit-animation: antrotate 1.2s infinite linear;
-          animation: antRotate 1.2s infinite linear;
-        }
-
-        .ant-spin-lg .ant-spin-dot {
-          width: 32px;
-          height: 32px;
-          font-size: 32px;
-        }
-
-        .ant-spin-lg .ant-spin-dot i {
-          width: 14px;
-          height: 14px;
-        }
-
-        @media all and (-ms-high-contrast: none), (-ms-high-contrast: active) {
-          .ant-spin-blur {
-            background: #fff;
-            opacity: 0.5;
-          }
-        }
-
-        @-webkit-keyframes antSpinMove {
-          to {
-            opacity: 1;
-          }
-        }
-
-        @keyframes antSpinMove {
-          to {
-            opacity: 1;
-          }
-        }
-
-        @-webkit-keyframes antRotate {
-          to {
-            -webkit-transform: rotate(405deg);
-            transform: rotate(405deg);
-          }
-        }
-
-        @keyframes antRotate {
-          to {
-            -webkit-transform: rotate(405deg);
-            transform: rotate(405deg);
-          }
-        }
-      </style>
-
-      <div style="
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100%;
-        min-height: 362px;
-      ">
-        <div class="page-loading-warp">
-          <div class="ant-spin ant-spin-lg ant-spin-spinning">
-            <span class="ant-spin-dot ant-spin-dot-spin">
-              <i class="ant-spin-dot-item"></i>
-              <i class="ant-spin-dot-item"></i>
-              <i class="ant-spin-dot-item"></i>
-              <i class="ant-spin-dot-item"></i>
-            </span>
-          </div>
-        </div>
-        <div class="loading-title">
-          Loading resources
-        </div>
-        <div class="loading-sub-title">
-          The first load may take a while, please wait
-        </div>
-      </div>
-    `;
+  // O script é async no <head>: pode rodar antes de o #root existir.
+  if (document.readyState === 'loading' && !document.querySelector('#root')) {
+    document.addEventListener('DOMContentLoaded', show);
+    return;
   }
+  show();
+
+function show() {
+  var root = document.querySelector('#root');
+  if (!root || root.innerHTML !== '') return;
+
+  var dark = false;
+  try {
+    var stored = JSON.parse(localStorage.getItem('rustdesk_theme_settings') || 'null');
+    dark = !!stored && stored.navTheme === 'realDark';
+  } catch (e) {}
+
+  var base = '/';
+  var scripts = document.getElementsByTagName('script');
+  for (var i = 0; i < scripts.length; i++) {
+    var src = scripts[i].getAttribute('src') || '';
+    var at = src.indexOf('scripts/loading.js');
+    if (at !== -1) {
+      base = src.slice(0, at) || '/';
+      break;
+    }
+  }
+
+  root.innerHTML =
+    '<style>' + CSS + '</style>' +
+    '<div role="status" aria-live="polite" class="gp-loader gp-page-loading" data-product="remote_console" data-theme="' +
+    (dark ? 'dark' : 'light') +
+    '">' +
+    '<img class="gp-console-loading__logo" src="' + base + 'logo.svg" alt="" aria-hidden="true" />' +
+    '<span class="gp-loader__sr">Carregando</span>' +
+    '</div>';
+}
 })();

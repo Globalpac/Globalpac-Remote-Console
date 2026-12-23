@@ -1,0 +1,53 @@
+/*
+ * Tela de carregamento padrão (@globalpac-ti/ui 0.12.0).
+ * Importa só o CSS do carregamento; os tokens que ele usa ficam escopados no
+ * próprio loader, com os mesmos valores de tokens.css, para não vazar no antd.
+ */
+@import "../../../node_modules/@globalpac-ti/ui/styles/loading.css";
+
+.gp-loader {
+  --background: 214 38% 94%;
+  --product: #024194;
+  --muted: 214 40% 93%;
+  --muted-foreground: 215 19% 34%;
+  --space-3: 0.75rem;
+  --text-sm: 0.875rem;
+}
+
+.gp-loader[data-theme="dark"] {
+  --background: 222 84% 5%;
+  --muted: 217 33% 17.5%;
+  --muted-foreground: 215 20% 68%;
+}
+
+/* Mesmo fundo dos outros sistemas: o muted translúcido do pacote sobre o
+   --background do tema (o console não pinta o body com esse fundo). */
+.gp-loader.gp-page-loading {
+  background: linear-gradient(hsl(var(--muted) / 0.3), hsl(var(--muted) / 0.3)),
+    hsl(var(--background));
+}
+
+/* Marca própria do console (web/public/logo.svg) enquanto o produto não está no registro. */
+.gp-page-loading > .gp-console-loading__logo {
+  display: block;
+  width: 7rem;
+  height: 7rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gp-console-loading__logo {
+    animation: gp-console-loading-pulse 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes gp-console-loading-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+}
