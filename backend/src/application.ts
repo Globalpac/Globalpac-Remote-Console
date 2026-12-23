@@ -3,13 +3,23 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
-import type { Request, Response, NextFunction } from 'express';
+import {
+  json,
+  urlencoded,
+  type Request,
+  Response,
+  NextFunction,
+} from 'express';
 import { businessWritesAllowed } from './updater/maintenance';
 import { rbacRequestScopeMiddleware } from './modules/rbac/rbac-request-scope.middleware';
 
 export async function bootstrap() {
   const logger = new Logger('Bootstrap');
-  const app = await NestFactory.create(AppModule);
+  // O SVG de provedor OIDC vai como texto JSON e aceita ate 50 MB; o padrao do
+  // parser (100kb) recusaria. Pior caso de escape JSON: ~2x o arquivo.
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
+  app.use(json({ limit: '110mb' }));
+  app.use(urlencoded({ limit: '110mb', extended: true }));
 
   app.enableShutdownHooks();
 

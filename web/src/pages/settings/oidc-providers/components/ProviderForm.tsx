@@ -177,11 +177,11 @@ const ProviderForm: React.FC<ProviderFormProps> = ({
   };
 
   const handleSvgUpload = (file: File) => {
-    if (file.size > 100 * 1024) {
+    if (file.size > 50 * 1024 * 1024) {
       message.error(
         intl.formatMessage({
           id: 'pages.oidcProviders.svgTooLarge',
-          defaultMessage: 'SVG file too large (max 100KB)',
+          defaultMessage: 'SVG file too large (max 50MB)',
         }),
       );
       return false;

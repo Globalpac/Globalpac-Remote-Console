@@ -3,6 +3,8 @@ server {
     server_name _;
 
     root /usr/share/nginx/html;
+    # Anexos de ate 50 MB (avatar e SVG de provedor OIDC, este em JSON escapado).
+    client_max_body_size 110m;
     index index.html;
     # Docker DNS is resolved again after a backend container is replaced.
     resolver 127.0.0.11 valid=5s ipv6=off;

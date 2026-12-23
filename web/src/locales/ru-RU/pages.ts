@@ -1087,7 +1087,7 @@ export default {
   'pages.oidcProviders.icon': 'Иконка (SVG)',
   'pages.oidcProviders.uploadSvg': 'Загрузить SVG',
   'pages.oidcProviders.clearIcon': 'Очистить',
-  'pages.oidcProviders.svgTooLarge': 'SVG-файл слишком большой (макс. 100КБ)',
+  'pages.oidcProviders.svgTooLarge': 'SVG-файл слишком большой (макс. 50 МБ)',
   'pages.oidcProviders.invalidSvg': 'Недействительное содержимое SVG',
   'pages.user.center.tab.basic': 'Основная информация',
   'pages.user.center.tab.security': 'Безопасность',
@@ -1100,7 +1100,7 @@ export default {
   'pages.user.center.basicInfo.updateSuccess': 'Профиль успешно обновлен',
   'pages.user.center.basicInfo.updateFailed': 'Не удалось обновить профиль',
   'pages.user.center.avatar.hint':
-    'Поддерживается JPG, PNG, WebP, макс. 2 МБ, будет изменен до 256x256',
+    'Поддерживается JPG, PNG, WebP, макс. 50 МБ, будет изменен до 256x256',
   'pages.user.center.avatar.upload': 'Загрузить аватар',
   'pages.user.center.avatar.delete': 'Удалить аватар',
   'pages.user.center.avatar.deleteConfirm':
@@ -1110,7 +1110,7 @@ export default {
   'pages.user.center.avatar.deleteSuccess': 'Аватар успешно удален',
   'pages.user.center.avatar.deleteFailed': 'Не удалось удалить аватар',
   'pages.user.center.avatar.fileTooLarge':
-    'Размер файла не может превышать 2 МБ',
+    'Размер файла не может превышать 50 МБ',
   'pages.user.center.avatar.invalidFormat':
     'Поддерживаются только форматы JPG, PNG, WebP',
   'pages.user.center.security.title': 'Настройки безопасности',

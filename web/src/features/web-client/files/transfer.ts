@@ -5,7 +5,7 @@ export const FILE_LIMITS = {
   block: 128 * 1024,
   files: 32,
   entries: 4096,
-  fallback: 16 * 1024 * 1024,
+  fallback: 50 * 1024 * 1024,
   timeout: 30000,
 };
 export type FileCommand =

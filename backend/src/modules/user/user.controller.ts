@@ -94,7 +94,7 @@ export class UserController {
   @Post('users/me/avatar')
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @UseInterceptors(
-    FileInterceptor('avatar', { limits: { fileSize: 2 * 1024 * 1024 } }),
+    FileInterceptor('avatar', { limits: { fileSize: 50 * 1024 * 1024 } }),
   )
   @HttpCode(HttpStatus.OK)
   async uploadAvatar(

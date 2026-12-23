@@ -723,7 +723,7 @@ export default {
   'pages.oidcProviders.icon': 'Icône (SVG)',
   'pages.oidcProviders.uploadSvg': 'Télécharger SVG',
   'pages.oidcProviders.clearIcon': 'Effacer',
-  'pages.oidcProviders.svgTooLarge': 'Fichier SVG trop volumineux (max 100Ko)',
+  'pages.oidcProviders.svgTooLarge': 'Fichier SVG trop volumineux (max 50 Mo)',
   'pages.oidcProviders.invalidSvg': 'Contenu SVG invalide',
   'pages.user.center.tab.basic': 'Informations de base',
   'pages.user.center.tab.security': 'Sécurité',
@@ -737,7 +737,7 @@ export default {
   'pages.user.center.basicInfo.updateFailed':
     'Échec de la mise à jour du profil',
   'pages.user.center.avatar.hint':
-    'Prend en charge JPG, PNG, WebP, max 2 Mo, sera redimensionné en 256x256',
+    'Prend en charge JPG, PNG, WebP, max 50 Mo, sera redimensionné en 256x256',
   'pages.user.center.avatar.upload': 'Téléverser un avatar',
   'pages.user.center.avatar.delete': "Supprimer l'avatar",
   'pages.user.center.avatar.deleteConfirm':
@@ -748,7 +748,7 @@ export default {
   'pages.user.center.avatar.deleteFailed':
     "Échec de la suppression de l'avatar",
   'pages.user.center.avatar.fileTooLarge':
-    'La taille du fichier ne peut pas dépasser 2 Mo',
+    'La taille du fichier ne peut pas dépasser 50 Mo',
   'pages.user.center.avatar.invalidFormat':
     'Seuls les formats JPG, PNG et WebP sont pris en charge',
   'pages.user.center.security.title': 'Paramètres de sécurité',
