@@ -1,48 +1,17 @@
 import { PageLoading as PackagePageLoading } from '@globalpac-ti/ui';
 import React from 'react';
 import './loading.css';
-import {
-  REMOTE_CONSOLE_PRODUCT,
-  registeredProduct,
-  storedThemeIsDark,
-} from './product';
+import { REMOTE_CONSOLE_PRODUCT, storedThemeIsDark } from './product';
 
 /**
- * Tela de carregamento padrão do console.
- * Com o produto no registro do pacote, é a PageLoading do @globalpac-ti/ui.
- * Enquanto não está, mesma tela (classes e fundo do pacote) com o logo do
- * próprio console (public/logo.svg). O pacote quebra com id desconhecido,
- * por isso a PageLoading só é chamada com um id registrado.
+ * Tela de carregamento padrão do console: a PageLoading do @globalpac-ti/ui
+ * 0.13.0 com remote_console (os dois ponteiros de brand/logo.svg).
  */
-const PageLoading: React.FC = () => {
-  const theme = storedThemeIsDark() ? 'dark' : 'light';
-  const product = registeredProduct();
-  if (product) {
-    return (
-      <PackagePageLoading
-        product={product}
-        data-theme={theme}
-        className="gp-console-loading"
-      />
-    );
-  }
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="gp-loader gp-page-loading"
-      data-product={REMOTE_CONSOLE_PRODUCT}
-      data-theme={theme}
-    >
-      <img
-        className="gp-console-loading__logo"
-        src={`${APP_PUBLIC_PATH}logo.svg`}
-        alt=""
-        aria-hidden
-      />
-      <span className="gp-loader__sr">Carregando</span>
-    </div>
-  );
-};
+const PageLoading: React.FC = () => (
+  <PackagePageLoading
+    product={REMOTE_CONSOLE_PRODUCT}
+    data-theme={storedThemeIsDark() ? 'dark' : 'light'}
+  />
+);
 
 export default PageLoading;
