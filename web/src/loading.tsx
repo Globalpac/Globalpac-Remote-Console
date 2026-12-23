@@ -1,7 +1,3 @@
-import { Skeleton } from 'antd';
+import PageLoading from '@/components/PageLoading';
 
-const Loading: React.FC = () => (
-  <Skeleton style={{ margin: '24px 40px', height: '60vh' }} active />
-);
-
-export default Loading;
+export default PageLoading;

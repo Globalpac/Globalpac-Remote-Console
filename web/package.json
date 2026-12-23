@@ -59,6 +59,7 @@
     "@ant-design/icons": "^6.3.4",
     "@ant-design/plots": "^2.6.8",
     "@ant-design/pro-components": "^3.1.14-7",
+    "@globalpac-ti/ui": "file:vendor/globalpac-ti-ui-0.13.0.tgz",
     "antd": "^6.6.4",
     "antd-style": "^4.1.0",
     "bowser": "^2.14.1",
