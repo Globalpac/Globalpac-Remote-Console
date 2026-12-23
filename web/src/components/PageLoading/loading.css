@@ -1,5 +1,5 @@
 /*
- * Tela de carregamento padrão (@globalpac-ti/ui 0.13.0).
+ * Tela de carregamento padrão (@globalpac-ti/ui 0.14.0), com o fundo do EDMAR: o globo Globalpac.
  * Importa só o CSS do carregamento; os tokens que ele usa ficam escopados no
  * próprio loader, com os mesmos valores de tokens.css, para não vazar no antd.
  */
@@ -7,6 +7,7 @@
 
 .gp-loader {
   --background: 214 38% 94%;
+  --primary: 221.2 83.2% 53.3%;
   --product: #1778ee; /* cor do remote_console em tokens.css (0.13.0) */
   --muted: 214 40% 93%;
   --muted-foreground: 215 19% 34%;
@@ -16,13 +17,25 @@
 
 .gp-loader[data-theme="dark"] {
   --background: 222 84% 5%;
+  --primary: 217.2 91.2% 59.8%;
   --muted: 217 33% 17.5%;
   --muted-foreground: 215 20% 68%;
 }
 
-/* Mesmo fundo dos outros sistemas: o muted translúcido do pacote sobre o
-   --background do tema (o console não pinta o body com esse fundo). */
-.gp-loader.gp-page-loading {
-  background: linear-gradient(hsl(var(--muted) / 0.3), hsl(var(--muted) / 0.3)),
-    hsl(var(--background));
+/* O fundo (canvas, globo e, no escuro, as manchas azuis) vem da própria
+   PageLoading do pacote 0.14.0. O console guarda o tema no próprio loader
+   (data-theme), e as regras escuras do pacote só valem com o tema num
+   ancestral; por isso elas se repetem aqui para o loader com
+   data-theme="dark". */
+.gp-loader.gp-page-loading[data-theme="dark"] > .gp-page-loading__fundo .gp-atmosphere__wash[data-n="1"] {
+  display: block;
+  background: hsl(var(--primary) / 0.2);
+}
+.gp-loader.gp-page-loading[data-theme="dark"] > .gp-page-loading__fundo .gp-atmosphere__wash[data-n="3"] {
+  display: block;
+  background: hsl(var(--primary) / 0.1);
+}
+.gp-loader.gp-page-loading[data-theme="dark"] > .gp-page-loading__fundo .gp-atmosphere__globe {
+  opacity: 0.16;
+  mix-blend-mode: screen;
 }

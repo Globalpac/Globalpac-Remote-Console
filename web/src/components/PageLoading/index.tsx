@@ -5,7 +5,7 @@ import { REMOTE_CONSOLE_PRODUCT, storedThemeIsDark } from './product';
 
 /**
  * Tela de carregamento padrão do console: a PageLoading do @globalpac-ti/ui
- * 0.13.0 com remote_console (os dois ponteiros de brand/logo.svg).
+ * 0.14.0 com remote_console (os dois ponteiros de brand/logo.svg).
  */
 const PageLoading: React.FC = () => (
   <PackagePageLoading
