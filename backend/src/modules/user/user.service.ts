@@ -39,7 +39,7 @@ import { getAvatarDir } from '../../common/utils/data-dir.util';
 const AVATAR_DIR = getAvatarDir();
 const AVATAR_SIZE = 256;
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_FILE_SIZE = 2 * 1024 * 1024;
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
 
 const INVITATION_EXPIRY_DAYS = 7;
 const INVITATION_TOKEN_BYTES = 32;
@@ -789,7 +789,7 @@ export class UserService {
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      throw new BadRequestException('Image size cannot exceed 2MB');
+      throw new BadRequestException('Image size cannot exceed 50MB');
     }
 
     const user = await this.userRepository.findOne({

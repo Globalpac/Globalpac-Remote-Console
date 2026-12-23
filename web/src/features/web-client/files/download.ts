@@ -72,7 +72,7 @@ export function createDownloadSink(
         anchor.href = url;
         anchor.download = name;
         anchor.click();
-        // 浏览器下载导航接管后释放 URL，回退最多保留 16MiB。
+        // 浏览器下载导航接管后释放 URL，回退最多保留 50MiB。
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
       ended = true;

@@ -76,11 +76,11 @@ const BasicInfo: React.FC = () => {
   };
 
   const handleUpload = async (file: File) => {
-    if (file.size > 2 * 1024 * 1024) {
+    if (file.size > 50 * 1024 * 1024) {
       messageApi.error(
         intl.formatMessage({
           id: 'pages.user.center.avatar.fileTooLarge',
-          defaultMessage: 'File size cannot exceed 2MB',
+          defaultMessage: 'File size cannot exceed 50MB',
         }),
       );
       return false;
@@ -212,7 +212,7 @@ const BasicInfo: React.FC = () => {
             <Text type="secondary" style={{ fontSize: 12 }}>
               <FormattedMessage
                 id="pages.user.center.avatar.hint"
-                defaultMessage="Supports JPG, PNG, WebP, max 2MB, will be resized to 256x256"
+                defaultMessage="Supports JPG, PNG, WebP, max 50MB, will be resized to 256x256"
               />
             </Text>
           </Card>

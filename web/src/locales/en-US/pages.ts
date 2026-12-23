@@ -1030,7 +1030,7 @@ export default {
   'pages.oidcProviders.icon': 'Icon (SVG)',
   'pages.oidcProviders.uploadSvg': 'Upload SVG',
   'pages.oidcProviders.clearIcon': 'Clear',
-  'pages.oidcProviders.svgTooLarge': 'SVG file too large (max 100KB)',
+  'pages.oidcProviders.svgTooLarge': 'SVG file too large (max 50MB)',
   'pages.oidcProviders.invalidSvg': 'Invalid SVG content',
   'pages.user.center.tab.basic': 'Basic Information',
   'pages.user.center.tab.security': 'Security',
@@ -1042,7 +1042,7 @@ export default {
   'pages.user.center.basicInfo.updateSuccess': 'Profile updated successfully',
   'pages.user.center.basicInfo.updateFailed': 'Failed to update profile',
   'pages.user.center.avatar.hint':
-    'Supports JPG, PNG, WebP, max 2MB, will be resized to 256x256',
+    'Supports JPG, PNG, WebP, max 50MB, will be resized to 256x256',
   'pages.user.center.avatar.upload': 'Upload Avatar',
   'pages.user.center.avatar.delete': 'Delete Avatar',
   'pages.user.center.avatar.deleteConfirm':
@@ -1051,7 +1051,7 @@ export default {
   'pages.user.center.avatar.uploadFailed': 'Failed to upload avatar',
   'pages.user.center.avatar.deleteSuccess': 'Avatar deleted successfully',
   'pages.user.center.avatar.deleteFailed': 'Failed to delete avatar',
-  'pages.user.center.avatar.fileTooLarge': 'File size cannot exceed 2MB',
+  'pages.user.center.avatar.fileTooLarge': 'File size cannot exceed 50MB',
   'pages.user.center.avatar.invalidFormat':
     'Only JPG, PNG, WebP formats are supported',
   'pages.user.center.security.title': 'Security Settings',
